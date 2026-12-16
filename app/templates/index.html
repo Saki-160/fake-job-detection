@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobShield AI | Fake Job Detector</title>
+    <meta name="description" content="Analyze job postings and identify suspicious job offers using AI.">
+    <style>
+        :root {
+            --blue: #2563eb;
+            --dark-blue: #1e40af;
+            --light-blue: #eff6ff;
+            --text: #172554;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --white: #ffffff;
+            --green: #15803d;
+            --red: #dc2626;
+            --orange: #c2410c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8faff;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--blue);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand span:last-child {
+            color: var(--blue);
+        }
+
+        .nav-status {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            height: 9px;
+            width: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .container {
+            width: min(1120px, 90%);
+            margin: 0 auto;
+        }
+
+        .hero {
+            padding: 65px 0 35px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 30px;
+            background: #dbeafe;
+            color: var(--dark-blue);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 51px);
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: var(--blue);
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: auto;
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 28px 0 35px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.025);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: var(--light-blue);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .feature-card h3 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .analyzer {
+            display: grid;
+            grid-template-columns: 1fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+            padding-bottom: 50px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.035);
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .panel-description {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .optional {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 13px;
+            color: var(--text);
+            background: white;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 175px;
+            resize: vertical;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .primary-button {
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--blue);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .primary-button:hover {
+            background: var(--dark-blue);
+            transform: translateY(-1px);
+        }
+
+        .primary-button:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin: 25px 0;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .upload-box {
+            border: 2px dashed #bfdbfe;
+            background: #f8fbff;
+            padding: 25px 16px;
+            text-align: center;
+            border-radius: 13px;
+            transition: background .2s;
+        }
+
+        .upload-box.dragover {
+            background: #dbeafe;
+        }
+
+        .upload-icon {
+            font-size: 30px;
+            margin-bottom: 6px;
+        }
+
+        .upload-box p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 5px 0 12px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            font-size: 12px;
+        }
+
+        .file-name {
+            font-size: 12px;
+            color: var(--blue);
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .upload-button {
+            margin-top: 14px;
+        }
+
+        .result-placeholder {
+            min-height: 390px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .placeholder-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--light-blue);
+            display: grid;
+            place-items: center;
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .result-placeholder h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .result-placeholder p {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 280px;
+        }
+
+        .message {
+            display: none;
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .message.error {
+            display: block;
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .message.info {
+            display: block;
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        #results {
+            display: none;
+        }
+
+        .result-top {
+            padding: 18px;
+            border-radius: 13px;
+            background: var(--light-blue);
+            margin: 18px 0;
+        }
+
+        .result-top .small-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .risk-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .risk-description {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .result-section {
+            margin-top: 23px;
+        }
+
+        .result-section h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .model-card {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            min-width: 0;
+        }
+
+        .model-card h4 {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .model-card strong {
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .model-card p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .item-list {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .item-list li {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .item-list li strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-list li p {
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .empty-list {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 12px 0;
+        }
+
+        details {
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .extracted-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 260px;
+            overflow: auto;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .disclaimer {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-top: 22px;
+        }
+
+        .how-it-works {
+            padding: 35px 0 65px;
+        }
+
+        .how-it-works>h2 {
+            text-align: center;
+            font-size: 27px;
+            margin-bottom: 25px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .step {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 24px;
+        }
+
+        .step-number {
+            width: 38px;
+            height: 38px;
+            background: var(--light-blue);
+            color: var(--blue);
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .step h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            padding: 24px 5%;
+            text-align: center;
+            color: var(--muted);
+            background: white;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        /* Print-only header: hidden on screen, shown when printing */
+        .print-header {
+            display: none;
+        }
+
+        @media (max-width: 850px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                padding: 16px;
+            }
+
+            .analyzer {
+                grid-template-columns: 1fr;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .navbar {
+                padding: 12px 5%;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .nav-status {
+                font-size: 11px;
+            }
+
+            .hero {
+                padding-top: 40px;
+            }
+
+            .panel {
+                padding: 19px;
+            }
+
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---------- PRINT: only file details + analysis result ---------- */
+        @media print {
+
+            .navbar,
+            .hero,
+            .features,
+            .how-it-works,
+            footer,
+            .analyzer>.panel:first-child,
+            #resultsPanel .panel-description,
+            #emptyState,
+            #statusMessage,
+            #printButton {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .container {
+                width: 100%;
+                margin: 0;
+            }
+
+            .analyzer {
+                display: block;
+                padding: 0;
+            }
+
+            .panel {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .print-header {
+                display: block;
+                margin-bottom: 14px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #2563eb;
+            }
+
+            .print-header h1 {
+                font-size: 22px;
+                margin-bottom: 6px;
+            }
+
+            .print-header p {
+                font-size: 12px;
+                color: #475569;
+            }
+
+            .extracted-text {
+                max-height: none;
+                overflow: visible;
+            }
+
+            .result-top,
+            .model-card,
+            .item-list li {
+                break-inside: avoid;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🛡</div>
+            <div>JobShield <span>AI</span></div>
+        </div>
+        <div class="nav-status">
+            <span class="status-dot"></span>
+            AI Job Screening
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="eyebrow">✦ AI-POWERED JOB SAFETY</div>
+            <h1>Find opportunities.<br><span>Avoid job scams.</span></h1>
+            <p>
+                Check job postings and internship offers using machine learning
+                and suspicious-phrase detection before sharing your personal details.
+            </p>
+        </section>
+
+        <section class="features" aria-label="Features">
+            <article class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <div>
+                    <h3>Machine Learning</h3>
+                    <p>Uses Logistic Regression and Random Forest models.</p>
+                </div>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">🔎</div>
+                <div>
+                    <h3>Red-Flag Detection</h3>
+                    <p>Checks text for suspicious phrases and warning signs.</p>
+                </div>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">📄</div>
+                <div>
+                    <h3>Document Scanning</h3>
+                    <p>Analyze supported PDF, DOCX, TXT and image files.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="analyzer" id="analyzer">
+            <div class="panel">
+                <h2>Analyze a job posting</h2>
+                <p class="panel-description">
+                    Paste the job details below to start your AI screening.
+                </p>
+
+                <form id="jobForm">
+                    <div class="field">
+                        <label for="jobTitle">Job title <span class="optional">(optional)</span></label>
+                        <input type="text" id="jobTitle" name="title" placeholder="e.g. Software Developer Intern">
+                    </div>
+
+                    <div class="field">
+                        <label for="companyName">Company name <span class="optional">(optional)</span></label>
+                        <input type="text" id="companyName" name="company" placeholder="e.g. ABC Technologies">
+                    </div>
+
+                    <div class="field">
+                        <label for="jobDescription">Job description</label>
+                        <textarea id="jobDescription" name="description" required
+                            placeholder="Paste the complete job description, responsibilities, salary, requirements and application details..."></textarea>
+                        <p class="hint">Include as much of the original posting as possible.</p>
+                    </div>
+
+                    <button class="primary-button" id="analyzeButton" type="submit">
+                        Analyze Job Posting →
+                    </button>
+                </form>
+
+                <div class="divider">OR SCAN A FILE</div>
+
+                <form id="uploadForm">
+                    <div class="upload-box" id="dropZone">
+                        <div class="upload-icon">📁</div>
+                        <strong>Upload a job posting</strong>
+                        <p>Choose a PDF, DOCX, TXT, PNG or JPG file (maximum 10 MB).</p>
+                        <input type="file" id="jobFile" name="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" required>
+                        <div class="file-name" id="fileName">No file selected</div>
+                    </div>
+                    <button class="primary-button upload-button" id="uploadButton" type="submit">
+                        Scan Uploaded File →
+                    </button>
+                </form>
+
+                <div id="statusMessage" class="message" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="panel" id="resultsPanel">
+                <h2>Analysis results</h2>
+                <p class="panel-description">Your report will appear here after analysis.</p>
+
+                <div class="result-placeholder" id="emptyState">
+                    <div class="placeholder-icon">📊</div>
+                    <h3>Ready to analyze</h3>
+                    <p>Submit a job description or upload a file to view the screening report.</p>
+                </div>
+
+                <div id="results" aria-live="polite">
+                    <!-- Visible only when printing -->
+                    <div class="print-header" id="printHeader">
+                        <h1>JobShield AI - Screening Report</h1>
+                        <p id="printMeta"></p>
+                    </div>
+
+                    <div class="result-top">
+                        <div class="small-label">Overall risk assessment</div>
+                        <div class="risk-title" id="riskTitle">Waiting for results</div>
+                        <p class="risk-description" id="riskDescription"></p>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>Model predictions</h3>
+                        <div class="model-grid">
+                            <div class="model-card">
+                                <h4>Logistic Regression</h4>
+                                <strong id="lrPrediction">—</strong>
+                                <p id="lrScore"></p>
+                            </div>
+                            <div class="model-card">
+                                <h4>Random Forest</h4>
+                                <strong id="rfPrediction">—</strong>
+                                <p id="rfScore"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>Detected warning signs</h3>
+                        <ul class="item-list" id="flagsList"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>Safety recommendations</h3>
+                        <ul class="item-list" id="recommendationsList"></ul>
+                    </div>
+
+                    <details id="extractedDetails" hidden>
+                        <summary>View extracted text from uploaded file</summary>
+                        <div class="extracted-text" id="extractedText"></div>
+                    </details>
+
+                    <div class="disclaimer" id="disclaimer">
+                        AI screening is an aid, not proof that a job is genuine or fraudulent.
+                        Independently verify the employer and job offer.
+                    </div>
+
+                    <button class="primary-button" id="printButton" type="button" style="margin-top: 18px;">
+                        Print / Save Report
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <h2>How JobShield AI works</h2>
+            <div class="steps">
+                <article class="step">
+                    <div class="step-number">01</div>
+                    <h3>Submit a job offer</h3>
+                    <p>Paste the job description or upload the document you want to check.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">02</div>
+                    <h3>AI screens the content</h3>
+                    <p>Machine learning models and rule-based checks look for potential warning signs.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">03</div>
+                    <h3>Review the report</h3>
+                    <p>Read the results, inspect warning signs and verify the employer independently.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>JobShield AI · AI-Based Fake Job and Internship Detection</p>
+        <p>Use this tool as a screening aid. Results may contain false positives or false negatives.</p>
+    </footer>
+
+    <script>
+        // Flask API base URL
+        const API_BASE = "http://127.0.0.1:5000";
+
+        const jobForm = document.getElementById("jobForm");
+        const uploadForm = document.getElementById("uploadForm");
+        const statusMessage = document.getElementById("statusMessage");
+        const results = document.getElementById("results");
+        const emptyState = document.getElementById("emptyState");
+        const fileInput = document.getElementById("jobFile");
+        const fileName = document.getElementById("fileName");
+        const dropZone = document.getElementById("dropZone");
+
+        // Details shown at the top of the printed report
+        let reportMeta = {};
+
+        function showMessage(message, type = "info") {
+            statusMessage.textContent = message;
+            statusMessage.className = "message " + type;
+        }
+
+        function clearMessage() {
+            statusMessage.textContent = "";
+            statusMessage.className = "message";
+        }
+
+        function setLoading(button, loading, normalText) {
+            button.disabled = loading;
+            button.textContent = loading ? "Analyzing... Please wait" : normalText;
+        }
+
+        function safeString(value) {
+            if (value === null || value === undefined) return "";
+            if (typeof value === "object") return JSON.stringify(value);
+            return String(value);
+        }
+
+        function findValue(object, possibleKeys, fallback = "") {
+            if (!object || typeof object !== "object") return fallback;
+            for (const key of possibleKeys) {
+                if (object[key] !== undefined && object[key] !== null) {
+                    return object[key];
+                }
+            }
+            return fallback;
+        }
+
+        function normalizePrediction(value) {
+            if (value === 1 || value === "1") return "Likely Fraudulent";
+            if (value === 0 || value === "0") return "Likely Genuine";
+            const text = safeString(value);
+            if (/fraud|fake|scam|suspicious/i.test(text)) return text;
+            if (/genuine|legitimate|real|safe/i.test(text)) return text;
+            return text || "Not available";
+        }
+
+        function updatePrintHeader() {
+            const meta = document.getElementById("printMeta");
+            meta.replaceChildren();
+
+            const lines = [];
+            if (reportMeta.file) lines.push("File: " + reportMeta.file);
+            if (reportMeta.title) lines.push("Job title: " + reportMeta.title);
+            if (reportMeta.company) lines.push("Company: " + reportMeta.company);
+            lines.push("Generated: " + new Date().toLocaleString());
+
+            lines.forEach((line, i) => {
+                if (i > 0) meta.appendChild(document.createElement("br"));
+                meta.appendChild(document.createTextNode(line));
+            });
+        }
+
+        function addListItem(list, title, description = "") {
+            const li = document.createElement("li");
+            const strong = document.createElement("strong");
+            strong.textContent = title;
+            li.appendChild(strong);
+
+            if (description) {
+                const p = document.createElement("p");
+                p.textContent = description;
+                li.appendChild(p);
+            }
+            list.appendChild(li);
+        }
+
+        function renderFlags(data) {
+            const list = document.getElementById("flagsList");
+            list.replaceChildren();
+
+            let flags = data.flag_details || data.red_flags || [];
+
+            if (!Array.isArray(flags)) {
+                if (flags && typeof flags === "object") {
+                    flags = Object.entries(flags).map(([category, details]) => ({
+                        category,
+                        details
+                    }));
+                } else {
+                    flags = [];
+                }
+            }
+
+            if (flags.length === 0) {
+                addListItem(
+                    list,
+                    "No configured red-flag phrases detected",
+                    "This does not guarantee the job is genuine. Review the employer and offer carefully."
+                );
+                return;
+            }
+
+            flags.forEach(flag => {
+                if (typeof flag === "string") {
+                    addListItem(list, flag);
+                    return;
+                }
+
+                const title = safeString(
+                    findValue(flag, ["category", "name", "flag", "type"], "Warning sign")
+                );
+
+                let matched = findValue(
+                    flag,
+                    ["matched_phrases", "matches", "phrases"],
+                    []
+                );
+
+                if (Array.isArray(matched)) matched = matched.join(", ");
+
+                const explanation = safeString(
+                    findValue(flag, ["explanation", "details", "description"], "")
+                );
+
+                const parts = [];
+                if (explanation) parts.push(explanation);
+                if (matched) parts.push("Matched text: " + safeString(matched));
+                addListItem(list, title, parts.join(" "));
+            });
+        }
+
+        function renderRecommendations(data) {
+            const list = document.getElementById("recommendationsList");
+            list.replaceChildren();
+
+            let recommendations = data.recommendations || [];
+            if (!Array.isArray(recommendations)) {
+                recommendations = [safeString(recommendations)];
+            }
+
+            if (recommendations.length === 0) {
+                recommendations = [
+                    "Verify the company's official website and email domain.",
+                    "Never pay a fee to obtain a job or internship.",
+                    "Do not share passwords, OTPs or banking credentials.",
+                    "Confirm the offer with the employer through an official channel."
+                ];
+            }
+
+            recommendations.forEach(item => {
+                if (typeof item === "string") {
+                    addListItem(list, item);
+                } else {
+                    addListItem(
+                        list,
+                        safeString(findValue(item, ["title", "recommendation", "tip"], "Safety tip")),
+                        safeString(findValue(item, ["description", "details"], ""))
+                    );
+                }
+            });
+        }
+
+        function renderResults(data) {
+            emptyState.style.display = "none";
+            results.style.display = "block";
+
+            updatePrintHeader();
+
+            const risk = safeString(
+                findValue(data, ["risk_assessment", "risk_level", "risk"], "Not available")
+            );
+
+            document.getElementById("riskTitle").textContent = risk;
+            document.getElementById("riskDescription").textContent =
+                safeString(findValue(data, ["explanation", "message"], "Review the report below."));
+
+            const lr = data.logistic_regression || data.lr_result || {};
+            const rf = data.random_forest || data.rf_result || {};
+
+            const lrPrediction = findValue(
+                lr, ["prediction", "label", "result"], data.lr_prediction
+            );
+            const rfPrediction = findValue(
+                rf, ["prediction", "label", "result"], data.rf_prediction
+            );
+
+            document.getElementById("lrPrediction").textContent =
+                normalizePrediction(lrPrediction);
+            document.getElementById("rfPrediction").textContent =
+                normalizePrediction(rfPrediction);
+
+            const lrScore = findValue(
+                lr, ["fake_score", "fake_probability", "score"], data.lr_fake_score
+            );
+            const rfScore = findValue(
+                rf, ["fake_score", "fake_probability", "score"], data.rf_fake_score
+            );
+
+            document.getElementById("lrScore").textContent =
+                lrScore !== undefined && lrScore !== ""
+                    ? "Model fake-class score: " + safeString(lrScore) + "%"
+                    : "Score not provided by API";
+
+            document.getElementById("rfScore").textContent =
+                rfScore !== undefined && rfScore !== ""
+                    ? "Model fake-class score: " + safeString(rfScore) + "%"
+                    : "Score not provided by API";
+
+            renderFlags(data);
+            renderRecommendations(data);
+
+            const disclaimer = data.disclaimer ||
+                "This AI report is a screening aid, not proof. Independently verify the employer and offer.";
+            document.getElementById("disclaimer").textContent = safeString(disclaimer);
+
+            const extractedDetails = document.getElementById("extractedDetails");
+            const extractedText = data.extracted_text || data.text || "";
+
+            if (extractedText) {
+                extractedDetails.hidden = false;
+                document.getElementById("extractedText").textContent = safeString(extractedText);
+            } else {
+                extractedDetails.hidden = true;
+                document.getElementById("extractedText").textContent = "";
+            }
+
+            document.getElementById("resultsPanel").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        async function readResponse(response) {
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error("The server returned an unreadable response. Check the Flask terminal.");
+            }
+
+            if (!response.ok) {
+                throw new Error(data.error || data.message || "Request failed (" + response.status + ").");
+            }
+
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            return data;
+        }
+
+        jobForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            clearMessage();
+
+            const title = document.getElementById("jobTitle").value.trim();
+            const company = document.getElementById("companyName").value.trim();
+            const description = document.getElementById("jobDescription").value.trim();
+
+            if (!description) {
+                showMessage("Please enter the job description first.", "error");
+                return;
+            }
+
+            const button = document.getElementById("analyzeButton");
+            setLoading(button, true, "Analyze Job Posting →");
+
+            try {
+                const response = await fetch(API_BASE + "/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: title,
+                        company: company,
+                        description: description
+                    })
+                });
+
+                const data = await readResponse(response);
+                reportMeta = { title: title, company: company };
+                renderResults(data);
+                showMessage("Job posting analysis completed.", "info");
+            } catch (error) {
+                showMessage(
+                    "Could not analyze the job. Make sure Flask is running at " +
+                    API_BASE + ". Details: " + error.message,
+                    "error"
+                );
+            } finally {
+                setLoading(button, false, "Analyze Job Posting →");
+            }
+        });
+
+        uploadForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            clearMessage();
+
+            const file = fileInput.files[0];
+            if (!file) {
+                showMessage("Please select a file to scan.", "error");
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showMessage("The file is larger than 10 MB. Please choose a smaller file.", "error");
+                return;
+            }
+
+            const button = document.getElementById("uploadButton");
+            setLoading(button, true, "Scan Uploaded File →");
+
+            try {
+                const formData = new FormData();
+                formData.append("file", file);
+
+                const response = await fetch(API_BASE + "/scan-file", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await readResponse(response);
+                reportMeta = { file: file.name };
+                renderResults(data);
+                showMessage("File scanned successfully: " + file.name, "info");
+            } catch (error) {
+                showMessage(
+                    "Could not scan the file. Make sure Flask is running at " +
+                    API_BASE + ". Details: " + error.message,
+                    "error"
+                );
+            } finally {
+                setLoading(button, false, "Scan Uploaded File →");
+            }
+        });
+
+        fileInput.addEventListener("change", function () {
+            const file = fileInput.files[0];
+            fileName.textContent = file ? file.name : "No file selected";
+        });
+
+        dropZone.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", function () {
+            dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", function (event) {
+            event.preventDefault();
+            dropZone.classList.remove("dragover");
+
+            const files = event.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                fileName.textContent = files[0].name;
+            }
+        });
+
+        // Expand the extracted-text section only while printing, then restore it
+        let detailsWasOpen = false;
+
+        window.addEventListener("beforeprint", function () {
+            const d = document.getElementById("extractedDetails");
+            detailsWasOpen = d.open;
+            if (!d.hidden) d.open = true;
+        });
+
+        window.addEventListener("afterprint", function () {
+            document.getElementById("extractedDetails").open = detailsWasOpen;
+        });
+
+        document.getElementById("printButton").addEventListener("click", function () {
+            window.print();
+        });
+    </script>
+</body>
+
+</html>
